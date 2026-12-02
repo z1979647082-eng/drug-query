@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0f5257">
   <title>实验室危化品查询</title>
-  <meta name="description" content="基于三份本地 PDF 名录的离线实验室危化品查询工具">
+  <meta name="description" content="实验室药品库存与实际柜位查询工具">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -16,9 +16,9 @@
     <div class="header-inner">
       <div class="brand-mark" aria-hidden="true">危</div>
       <div>
-        <p class="eyebrow">离线名录检索 · 数据版本 2026-08-28</p>
+        <p class="eyebrow">药品库存查询 · 更新于 2026-12-02</p>
         <h1>实验室危化品查询</h1>
-        <p class="subtitle">法规分类与实验室存放区域分开显示，结果可追溯到原 PDF 页码。</p>
+        <p class="subtitle">按名称或 CAS 号查询在库药品、实际柜位和法规分类。</p>
       </div>
     </div>
   </header>
@@ -72,7 +72,7 @@
       <div class="results-heading">
         <div>
           <p class="section-kicker">查询结果</p>
-          <h2 id="results-title">名录记录</h2>
+          <h2 id="results-title">库存记录</h2>
         </div>
         <span id="result-count" class="result-count" aria-live="polite"></span>
       </div>
@@ -85,7 +85,7 @@
       <div class="notice-icon" aria-hidden="true">i</div>
       <div>
         <h2>使用边界</h2>
-        <p>法规分类依据当前三份名录，实际存放区域采用308实验室编号：普1—普5、危6—危10、冰11。未匹配到实验室位置的药品显示“待确认”，使用和存放前仍应核对SDS及实验室管理要求。未列入当前三份名录不代表绝对安全。</p>
+        <p>库存及实际柜位依据本次提供的 15 份清单。法规分类参考网站收录的三份名录，使用和存放前请核对试剂标签、SDS 和实验室管理要求。</p>
       </div>
     </aside>
   </main>
@@ -96,9 +96,9 @@
 
   <noscript><p class="noscript">此查询工具需要浏览器启用 JavaScript。</p></noscript>
   <script src="data/chemicals.js" defer></script>
-  <script src="data/storage-map.js" defer></script>
+  <script src="data/inventory.js?v=20261202" defer></script>
   <script src="js/search.js" defer></script>
-  <script src="js/storage.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/inventory.js?v=20261202" defer></script>
+  <script src="js/app.js?v=20261202" defer></script>
 </body>
 </html>

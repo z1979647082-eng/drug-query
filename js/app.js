@@ -2,12 +2,11 @@
   "use strict";
 
   const payload = window.CHEMICAL_DATA;
+  const inventory = window.LAB_INVENTORY;
   const engine = window.ChemicalSearch;
-  const storageRules = window.StorageRules;
-  const storageMap = window.STORAGE_MAP;
-  const records = payload && Array.isArray(payload.records) ? payload.records : [];
-  if (storageRules && storageMap) records.forEach(record => storageRules.applyStorage(record, storageMap));
-  const indexes = records.map(engine.makeIndex);
+  const records = inventory && payload && engine && window.buildInventoryRecords ?
+    window.buildInventoryRecords(inventory.items, payload.records, engine) : [];
+  const indexes = records.map(record => engine.makeIndex(record));
   const pageSize = 60;
   let selectedFilter = "全部";
   let selectedSort = "name";
@@ -67,7 +66,7 @@
     title.textContent = record.standardName;
     const cas = document.createElement("p");
     cas.className = "cas";
-    cas.textContent = `CAS：${record.cas || "未提供"}`;
+    cas.textContent = `CAS（清单）：${record.cas || "未提供"}`;
     titleWrap.append(title, cas);
     const primary = document.createElement("span");
     primary.className = "primary-badge";
@@ -97,8 +96,8 @@
       createDefinition("英文名称", text(record.englishName, "名录未提供")),
       createDefinition("常用别名", text(record.aliases, "名录未提供")),
       createDefinition("危险性类型", text(record.hazardTypes, "名录未提供")),
-      createDefinition("命中的名录", text(record.sourceLists, "当前名录未检出")),
-      createDefinition("建议存放区域", record.suggestedStorage, "storage-value")
+      createDefinition("命中的名录", text(record.sourceLists, "本地法规名录未匹配")),
+      createDefinition("清单标注", text(record.sheetTypes, "未标注"))
     ];
     const actualStorage = record.actualStorage || "待确认";
     if (actualStorage !== "待确认") {
@@ -203,29 +202,20 @@
       const outcome = engine.search(records, query, { indexes });
       if (outcome.type === "exact") {
         list = outcome.records;
-        const duplicateMessage = list.length > 1 ? "；同名对应多条记录，请根据 CAS 号选择" : "";
+        const duplicateMessage = list.length > 1 ? "，请按清单名称及 CAS 号核对各条记录" : "";
         setBanner(`已按${outcome.matchedBy}准确匹配${duplicateMessage}。`, "");
         elements.resultCount.textContent = `${list.length} 条准确记录`;
       } else if (outcome.type === "candidates") {
-        const manualArea = storageRules && storageMap ? storageRules.manualAreaForInput(query, storageMap) : "";
-        if (manualArea) {
-          const laboratoryRecord = engine.makeUnlistedRecord(query);
-          storageRules.applyStorage(laboratoryRecord, storageMap);
-          list = [laboratoryRecord];
-          setBanner("当前三份名录中未检出准确记录，但已按308实验室位置表确认实际存放区域；法规分类仍需结合 SDS 核对。", "ordinary");
-          elements.resultCount.textContent = "1 条实验室位置记录";
-        } else {
         renderCandidates(outcome.records);
         setBanner("未找到准确记录，请从候选项中选择或使用 CAS 号确认。", "warning");
         elements.resultCount.textContent = `${outcome.records.length} 个候选项`;
         renderEmpty("等待选择候选药品", "候选结果不会自动用于分类。请选择一项或输入完整 CAS 号。 ");
         return;
-        }
       } else {
-        list = outcome.records;
-        if (storageRules && storageMap) list.forEach(record => storageRules.applyStorage(record, storageMap));
-        setBanner("当前三份名录中未检出准确记录。该状态不等于绝对安全，且输入内容需再次核对。", "ordinary");
-        elements.resultCount.textContent = "当前名录未检出";
+        setBanner("", "");
+        elements.resultCount.textContent = "0 条库存记录";
+        renderEmpty("本次库存清单未找到该药品", "请核对药品名称或 CAS 号。");
+        return;
       }
     } else {
       list = sortRecords(records.filter(filterRecord));
@@ -301,11 +291,11 @@
 
   if (!payload || !records.length || !engine) {
     elements.dataCount.textContent = "本地数据载入失败";
-    setBanner("未能载入药品数据文件，请确认 data/chemicals.js 与 index.html 位于同一网站文件夹。", "warning");
+    setBanner("未能载入药品数据文件，请保留完整的网站文件夹。", "warning");
     elements.results.hidden = false;
     renderEmpty("数据未载入", "请保持网站文件夹结构完整后重新打开 index.html。 ");
     return;
   }
-  elements.dataCount.textContent = `已载入 ${records.length.toLocaleString("zh-CN")} 条合并记录`;
+  elements.dataCount.textContent = `已载入 ${Object.keys(inventory.cabinets).length} 份清单 · ${records.length.toLocaleString("zh-CN")} 条库存记录`;
   render();
 })();
